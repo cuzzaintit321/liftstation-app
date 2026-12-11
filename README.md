@@ -4,6 +4,15 @@
 
 A field operations web application by Jason Edwards for finding lift stations and opening their coordinates in Google Maps. This repository is a cleaned portfolio edition of a recovered project archive.
 
+## Contents
+
+- [Features](#features)
+- [Architecture](#architecture)
+- [Run locally](#run-locally)
+- [Optional address import](#optional-address-import)
+- [Portfolio restoration notes](#portfolio-restoration-notes)
+- [Validation](#validation)
+
 ## Features
 
 - Search station numbers and street or site names as you type.
