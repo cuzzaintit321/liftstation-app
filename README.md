@@ -78,3 +78,9 @@ This is an independent portfolio project, with no claim of City endorsement. It 
 ## Validation
 
 Python syntax and configuration structure were checked during preparation. Full Docker startup and end-to-end database integration have not been verified in the preparation environment.
+
+## Commercial Licensing
+
+Original proprietary material is reserved to Jason Paul Edwards. Commercial use, redistribution, resale and white-label licensing require prior written authorization and agreed licensing fees, except where existing licenses, applicable law or GitHub terms permit otherwise. Third-party materials retain their respective licenses.
+
+For pricing and licensing inquiries, visit [jasonpauledwards.com](https://jasonpauledwards.com/). See [LICENSE](LICENSE) for applicable terms.
