@@ -1,0 +1,22 @@
+name: Compose integration
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DB_PASS: ci-only-disposable-password
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up --build -d
+      - run: curl --fail --retry 30 --retry-all-errors --retry-delay 2 --max-time 5 http://127.0.0.1:8102/api/stations -o /tmp/stations.json
+      - run: python -m json.tool /tmp/stations.json
+      - run: curl --fail http://127.0.0.1:8102/
+      - if: always()
+        run: docker compose logs && docker compose down -v
