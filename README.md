@@ -77,7 +77,7 @@ This is an independent portfolio project, with no claim of City endorsement. It 
 
 ## Validation
 
-Python syntax and configuration structure were checked during preparation. Full Docker startup and end-to-end database integration have not been verified in the preparation environment.
+The [Compose integration run](https://github.com/cuzzaintit321/liftstation-app/actions/runs/49404436780) exercised the database-backed station list and frontend on a disposable runner. The frontend now waits for `/api/ready` to verify the required columns. Ensure the container user (UID 10001) can read the mounted API files, including any optional private import file.
 
 ## Commercial Licensing
 
