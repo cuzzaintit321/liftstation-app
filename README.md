@@ -4,6 +4,15 @@
 
 A field operations web application by Jason Edwards for finding lift stations and opening their coordinates in Google Maps. This repository is a cleaned portfolio edition of a recovered project archive.
 
+## Engineering overview
+
+A geospatial field-operations portfolio project with a containerized frontend, FastAPI service and PostgreSQL asset records. The included dataset is fictional; authorized private location imports remain separate from the published source.
+
+**Source map**
+
+- [`backend`](backend) — Application, API and deployment stack.
+- [`docs`](docs) — Project documentation.
+
 ## Contents
 
 - [Features](#features)
