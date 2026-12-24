@@ -1,0 +1,25 @@
+[project]
+name = "liftstation-app"
+version = "0.2.0"
+description = "Field operations web application for municipal lift station lookup and map routing."
+requires-python = ">=3.11"
+readme = "README.md"
+license = { file = "LICENSE" }
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["backend/api", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "BLE", "SIM", "PIE"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["backend/api"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
