@@ -1,29 +1,34 @@
 # Lift Station Navigator
 
+[![Compose integration](https://github.com/cuzzaintit321/liftstation-app/actions/workflows/integration.yml/badge.svg)](https://github.com/cuzzaintit321/liftstation-app/actions/workflows/integration.yml)
+
 ![liftstation-app project banner](docs/project-banner.webp)
 
-A field operations web application by Jason Edwards for finding lift stations and opening their coordinates in Google Maps. This repository is a cleaned portfolio edition of a recovered project archive.
+A field operations web application by Jason Edwards for finding lift stations and opening their coordinates in Google Maps. This repository is a hardened portfolio edition of a recovered project archive.
 
 ## Contents
 
 - [Features](#features)
 - [Architecture](#architecture)
 - [Run locally](#run-locally)
+- [API endpoints](#api-endpoints)
 - [Optional address import](#optional-address-import)
-- [Portfolio restoration notes](#portfolio-restoration-notes)
-- [Validation](#validation)
+- [Testing and verification](#testing-and-verification)
+- [Backup and recovery](#backup-and-recovery)
+- [Security and portfolio notes](#security-and-portfolio-notes)
+- [Commercial Licensing](#commercial-licensing)
 
 ## Features
 
-- Search station numbers and street or site names as you type.
-- Read station information from a PostgreSQL database through a FastAPI endpoint.
-- Open a station location in Google Maps, or show “NO GPS” when coordinates are missing.
-- Run the application with Docker Compose and an Nginx reverse proxy.
-- Optionally geocode a locally supplied station address file with geopy and OpenStreetMap Nominatim.
+- Search station numbers and street or site names as you type, with accessible ARIA live status updates and retry handling.
+- Read station records from PostgreSQL through a pooled, read-only-transaction FastAPI service.
+- Open validated station coordinates in Google Maps (`rel="noopener noreferrer"`), or display a disabled “NO GPS” state when coordinates are missing.
+- Run with hardened non-root containers (`nginxinc/nginx-unprivileged`, non-root Python API UID `10001`, isolated internal DB network, `read_only` filesystems, `cap_drop: [ALL]`, resource/PID limits).
+- Optionally geocode a locally supplied station address file using `geopy` and OpenStreetMap Nominatim.
 
 ## Architecture
 
-Nginx serves the HTML/CSS/JavaScript frontend and forwards `/api/stations` to FastAPI. The API queries PostgreSQL over the Compose network. PostgreSQL retains records in a named volume. An optional Adminer service provides local database administration.
+Nginx (`nginxinc/nginx-unprivileged:1.27-alpine` on container port `8080`, bound to `127.0.0.1:8102`) serves the static frontend (`index.html`, `styles.css`, `app.js`, `favicon.svg`) with strict `Content-Security-Policy` and security headers, and proxies `/api/*` to FastAPI. FastAPI queries PostgreSQL over an isolated `internal: true` Compose network (`backend_net`). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full topology and design details.
 
 ## Run locally
 
@@ -33,51 +38,94 @@ Requires Docker Engine or Docker Desktop with Docker Compose v2.
 cd backend
 cp .env.example .env
 # Edit .env and replace DB_PASS with a unique password.
-docker compose up --build -d
+docker compose up --build -d --wait
 ```
 
-Open http://localhost:8102. Three fictional records are seeded on the first database startup. The coordinate pair `(0, 0)` demonstrates the map link; it is not a real station location. The database initialization script runs only when the database volume is first created.
+Open http://127.0.0.1:8102. Three fictional records are seeded on first database startup (`backend/db/init.sql`). The coordinate pair `(0, 0)` demonstrates the map link; it is not a real station location. The initialization script runs only when the `postgres_data` volume is first created.
 
 ```bash
-# Check the API
-curl http://localhost:8102/api/stations
+# Check API readiness and stations
+curl http://127.0.0.1:8102/api/ready
+curl http://127.0.0.1:8102/api/stations
+
 # View logs
 docker compose logs api
+
 # Stop services while retaining database records
 docker compose down
-# Optional database administration at http://localhost:8100
+
+# Optional Adminer database UI at http://127.0.0.1:8100
 docker compose --profile tools up -d
 ```
 
-For Adminer, use PostgreSQL, server `db`, database `liftstations_data`, user `lift_mechanic`, and the password from your local `.env`.
+For Adminer, use PostgreSQL, server `db`, database `liftstations_data`, user `lift_mechanic`, and the password from your local `backend/.env`.
+
+## API endpoints
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET`, `HEAD` | `/health/live` | API container process liveness probe (`{"status": "live"}`). |
+| `GET`, `HEAD` | `/api/ready` | Database readiness and schema probe (`200` when ready, `503` if unavailable). |
+| `GET`, `HEAD` | `/api/stations` | Returns ordered station records; supports optional `station_number`, `q`, `limit`, and `offset` query parameters. |
 
 ## Optional address import
 
-Create `backend/api/liftstations.txt` locally, using one record per line:
+Create `backend/api/liftstations.txt` locally (git-ignored), using one record per line:
 
 ```text
 LS 1: YOUR STATION ADDRESS
 LS 2: ANOTHER STATION ADDRESS
 ```
 
-The importer assumes Titusville, Florida when composing geocoder queries. It sends those addresses to OpenStreetMap Nominatim and uses a 1.5-second request interval. Review the provider's current usage policy and only submit addresses you are permitted to share. The input file is ignored by Git.
+The importer assumes Titusville, Florida when composing geocoder queries, sends queries over HTTPS to OpenStreetMap Nominatim with a 1.5-second request interval, and rejects path traversals or symlinks escaping the API directory. Review the provider's usage policy before submitting addresses.
 
 ```bash
 cd backend
-docker compose exec api python import_stations.py
+# Dry-run validation without connecting or writing to PostgreSQL
+docker compose exec api python import_stations.py --file liftstations.txt --dry-run --timeout 10
+
+# Run live import into PostgreSQL
+docker compose exec api python import_stations.py --file liftstations.txt --timeout 10
 ```
 
-Records without a geocoder match are reported and skipped. Review coordinates before relying on navigation. The importer uses the numeric portion of a station ID as its key, so `LS 1` and `P 1` would collide; use distinct numeric IDs.
+Records without a geocoder match are logged and skipped. The importer uses the numeric portion of a station ID as its primary key (`station_number`), so `LS 1` and `P 1` collide; use distinct numeric IDs.
 
-## Portfolio restoration notes
+## Testing and verification
 
-The recovered source contained the API, frontend, Compose configuration, reverse proxy, and geocoding scripts. This edition retains the Compose-served application and adds a database schema, fictional seed data, a Dockerfile, environment-based credentials, safer frontend text rendering, and these instructions. Duplicate legacy entry points, real station addresses and coordinate corrections, Python caches, the container backup, and original Git history are excluded.
+Python dependencies in `backend/requirements.txt` are pinned to CVE-free versions audited with `pip-audit`. Run unit tests, linting, security scans, and JavaScript syntax checks from the repository root:
 
-This is an independent portfolio project, with no claim of City endorsement. It is a local demonstration without authentication; the published ports bind to localhost. A public deployment would require separate access controls, TLS, and operational review. Dependencies are currently unpinned.
+```bash
+pytest -v
+ruff check .
+bandit -r backend -c pyproject.toml
+pip-audit -r backend/requirements.txt
+node --check backend/web/app.js
+```
 
-## Validation
+Run the end-to-end HTTP smoke test against a running Compose stack:
 
-The [Compose integration run](https://github.com/cuzzaintit321/liftstation-app/actions/runs/49404436780) exercised the database-backed station list and frontend on a disposable runner. The frontend now waits for `/api/ready` to verify the required columns. Ensure the container user (UID 10001) can read the mounted API files, including any optional private import file.
+```bash
+python3 backend/smoke_test.py --base-url http://127.0.0.1:8102
+```
+
+GitHub Actions executes these quality checks and the disposable Docker Compose integration test on every push and pull request (see [.github/workflows/integration.yml](.github/workflows/integration.yml)).
+
+## Backup and recovery
+
+```bash
+cd backend
+# Export database backup
+docker compose exec -T db pg_dump -U "${DB_USER:-lift_mechanic}" -d "${DB_NAME:-liftstations_data}" --clean --if-exists > backup.sql
+
+# Restore database backup
+cat backup.sql | docker compose exec -T db psql -U "${DB_USER:-lift_mechanic}" -d "${DB_NAME:-liftstations_data}"
+```
+
+## Security and portfolio notes
+
+- This is an independent portfolio demonstration with no claim of City endorsement.
+- Published ports bind strictly to `127.0.0.1`; a public deployment would require authentication, TLS termination, and operational review.
+- See [SECURITY.md](SECURITY.md) for vulnerability reporting and [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 
 ## Commercial Licensing
 

@@ -1,0 +1,228 @@
+:root {
+    --bg-primary: #121212;
+    --bg-surface: #1e1e1e;
+    --bg-error: #2c1517;
+    --border-subtle: #333333;
+    --border-error: #cf6679;
+    --text-primary: #f0f0f0;
+    --text-secondary: #b8b8b8;
+    --accent: #4caf50;
+    --accent-button: #2e7d32;
+    --accent-button-hover: #256628;
+    --accent-button-active: #1b5e20;
+    --disabled-bg: #4a4a4a;
+    --disabled-text: #e0e0e0;
+    --focus-ring: #90caf9;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.skip-link {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    background-color: var(--accent-button);
+    color: #ffffff;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    z-index: 100;
+}
+
+.skip-link:focus {
+    top: 16px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.page-title {
+    color: #66bb6a;
+    margin: 0 0 6px 0;
+    font-size: 1.75rem;
+}
+
+.page-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.search-group {
+    margin-bottom: 16px;
+}
+
+.search-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.search-box {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 1.05rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: #ffffff;
+}
+
+.status-message {
+    margin: 0 0 14px 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.error-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background-color: var(--bg-error);
+    border: 1px solid var(--border-error);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    color: #ffd7dc;
+}
+
+.error-banner[hidden] {
+    display: none;
+}
+
+.retry-btn {
+    background-color: var(--accent-button);
+    color: #ffffff;
+    border: none;
+    padding: 9px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.retry-btn:hover {
+    background-color: var(--accent-button-hover);
+}
+
+.retry-btn:active {
+    background-color: var(--accent-button-active);
+}
+
+.retry-btn:disabled {
+    background-color: var(--disabled-bg);
+    color: var(--disabled-text);
+    cursor: wait;
+}
+
+.stations-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.station-card {
+    background-color: var(--bg-surface);
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    border-left: 5px solid var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.station-info h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    color: #ffffff;
+}
+
+.station-info p {
+    margin: 5px 0 0 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.nav-btn {
+    display: inline-block;
+    background-color: var(--accent-button);
+    color: #ffffff;
+    border: none;
+    padding: 12px 18px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.nav-btn:hover {
+    background-color: var(--accent-button-hover);
+}
+
+.nav-btn:active {
+    background-color: var(--accent-button-active);
+}
+
+.nav-btn.no-gps {
+    background-color: var(--disabled-bg);
+    color: var(--disabled-text);
+    cursor: not-allowed;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 24px 12px;
+    background-color: var(--bg-surface);
+    border-radius: 8px;
+    border: 1px dashed var(--border-subtle);
+}
+
+:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto;
+        transition: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .station-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
